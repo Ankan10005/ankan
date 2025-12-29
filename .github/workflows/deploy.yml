@@ -1,0 +1,27 @@
+name: Deploy to S3
+on:
+  push:
+    branches: [ "main" ]
+permissions:
+  id-token: write   # required for OIDC
+  contents: read
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Configure AWS credentials
+        uses: aws-actions/configure-aws-credentials@v4
+        with:
+          role-to-assume: arn:aws:iam::<ACCOUNT_ID>:role/GitHubActionsS3DeployRole
+          aws-region: us-east-1
+
+      - name: Upload site to S3
+        run: |
+          aws s3 sync . s3://BUCKET_NAME --delete --exclude ".git/*" --exclude ".github/*"
+
+      - name: Show website endpoint
+        run: |
+          echo "Website: http://BUCKET_NAME.s3-website-us-east-1.amazonaws.com"
